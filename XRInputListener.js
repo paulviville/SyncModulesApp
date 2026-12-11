@@ -3,7 +3,7 @@ export default class XRInputListener {
 	#session;
 	#inputSources;
 
-	// events: buttonDown, buttonUp, buttonHeld, change
+	// events: buttonDown, buttonUp, buttonHeld, touchStart, touchEnd
 	#callbacks = {
 		left: {
 			0: new Map( ),
@@ -39,6 +39,11 @@ export default class XRInputListener {
 
 	// 0: select, 1: grip, 2: ?, 3: js, 4: a/x, 5: b/y
 	#buttons = {
+		left: [ false, false, false, false, false, false ],
+		right: [ false, false, false, false, false, false ],
+	}
+
+	#touches = {
 		left: [ false, false, false, false, false, false ],
 		right: [ false, false, false, false, false, false ],
 	}
@@ -89,6 +94,16 @@ export default class XRInputListener {
 				}
 
 				this.#buttons[ hand ][ index ] = pressed;
+
+				const touched = button.touched;
+
+				if ( this.#touches[ hand ][ index ] == true && touched == false ) {
+					this.#eventQueue.push( { hand, index, event: "touchEnd" } );
+				} else if ( !this.#touches[ hand ][ index ] && touched == true ) {
+					this.#eventQueue.push( { hand, index, event: "touchStart" } );
+				}
+
+				this.#touches[ hand ][ index ] = touched;
 			} );
 
 			// console.log(gamepad.axes);
@@ -173,7 +188,8 @@ export default class XRInputListener {
 		this.track( frame );
 
 		this.#eventQueue.forEach( ( { hand, index, event } ) => {
-			if ( this.#callbacks[ hand ][ index ].has( event ) ) {
+			/// no callbacks for some buttons ( 2, thumbrest )
+			if ( this.#callbacks[ hand ][ index ]?.has( event ) ) {
 				const callbacks = this.#callbacks[ hand ][ index ].get( event );
 				callbacks.forEach( callback => callback( ) );
 			}

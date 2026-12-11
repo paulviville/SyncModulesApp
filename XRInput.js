@@ -5,7 +5,7 @@ import XRInputListener from "./XRInputListener.js";
  * @typedef {Object} XRButtonBinding
  * @property {"left"|"right"} hand
  * @property {number} index - 0: select, 1: grip, 3: joystick, 4: a/x, 5: b/y
- * @property {"buttonDown"|"buttonUp"|"buttonHeld"} event
+ * @property {"buttonDown"|"buttonUp"|"buttonHeld"|"touchStart"|"touchEnd"} event
  */
 
 /**
